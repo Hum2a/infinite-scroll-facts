@@ -4,18 +4,23 @@
   "description": "An endless stream of fascinating random facts with a cyberpunk UI",
   "icons": [
     {
-      "src": "favicon.ico",
-      "sizes": "64x64 32x32 24x24 16x16",
-      "type": "image/x-icon"
+      "src": "favicon-16x16.png",
+      "sizes": "16x16",
+      "type": "image/png"
     },
     {
-      "src": "logo192.png",
+      "src": "favicon-32x32.png",
+      "sizes": "32x32",
+      "type": "image/png"
+    },
+    {
+      "src": "android-chrome-192x192.png",
       "type": "image/png",
       "sizes": "192x192",
       "purpose": "any maskable"
     },
     {
-      "src": "logo512.png",
+      "src": "android-chrome-512x512.png",
       "type": "image/png",
       "sizes": "512x512",
       "purpose": "any maskable"
@@ -30,12 +35,7 @@
   "categories": ["entertainment", "education", "trivia"],
   "screenshots": [
     {
-      "src": "screenshot1.png",
-      "sizes": "1280x720",
-      "type": "image/png"
-    },
-    {
-      "src": "screenshot2.png",
+      "src": "logo.png",
       "sizes": "1280x720",
       "type": "image/png"
     }
@@ -46,7 +46,7 @@
       "short_name": "More Facts",
       "description": "Load more random facts",
       "url": "/?action=load-more",
-      "icons": [{ "src": "shortcut-icon.png", "sizes": "192x192" }]
+      "icons": [{ "src": "android-chrome-192x192.png", "sizes": "192x192" }]
     }
   ]
 }
