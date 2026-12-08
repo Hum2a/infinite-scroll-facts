@@ -1,0 +1,18 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "doomscroll",
+  "compatibility_date": "2026-12-07",
+  "observability": {
+    "enabled": true,
+  },
+  "assets": {
+    "directory": "./build",
+    "not_found_handling": "single-page-application",
+  },
+  "routes": [
+    {
+      "pattern": "doomscroll.humza.website",
+      "custom_domain": true,
+    },
+  ],
+}

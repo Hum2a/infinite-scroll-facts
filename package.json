@@ -11,6 +11,7 @@
     "web-vitals": "^4.2.4"
   },
   "scripts": {
+    "deploy": "react-scripts build && wrangler deploy",
     "start": "react-scripts start",
     "build": "react-scripts build",
     "test": "react-scripts test",
