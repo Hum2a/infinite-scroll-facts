@@ -3,8 +3,8 @@
   "@type": "WebApplication",
   "name": "DoomScroll",
   "alternateName": "DoomScroll: Endless Random Facts",
-  "url": "https://Hum2a.github.io/doomscroll",
-  "logo": "https://Hum2a.github.io/doomscroll/logo512.png",
+  "url": "https://doomscroll.humza.website",
+  "logo": "https://doomscroll.humza.website/logo512.png",
   "description": "Experience an endless stream of fascinating random facts with DoomScroll, the addictive cyberpunk-themed infinite scrolling app for trivia lovers.",
   "applicationCategory": "Entertainment",
   "genre": "Trivia",
@@ -17,13 +17,13 @@
   "screenshot": [
     {
       "@type": "ImageObject",
-      "url": "https://Hum2a.github.io/doomscroll/screenshot1.png",
+      "url": "https://doomscroll.humza.website/screenshot1.png",
       "width": "1280",
       "height": "720"
     },
     {
       "@type": "ImageObject",
-      "url": "https://Hum2a.github.io/doomscroll/screenshot2.png",
+      "url": "https://doomscroll.humza.website/screenshot2.png",
       "width": "1280",
       "height": "720"
     }
@@ -35,11 +35,11 @@
   },
   "author": {
     "@type": "Person",
-    "name": "Your Name",
+    "name": "Humza Butt",
     "url": "https://github.com/Hum2a"
   },
   "potentialAction": {
     "@type": "UseAction",
-    "target": "https://Hum2a.github.io/doomscroll"
+    "target": "https://doomscroll.humza.website"
   }
 } 

@@ -4,5 +4,5 @@
 Contact: mailto:your.email@example.com
 Expires: 2025-12-31T23:59:59+00:00
 Preferred-Languages: en
-Canonical: https://yourusername.github.io/doomscroll/.well-known/security.txt
-Policy: https://github.com/yourusername/doomscroll/security/policy 
+Canonical: https://doomscroll.humza.website/.well-known/security.txt
+Policy: https://github.com/Hum2a/infinite-scroll-facts/security/policy 
