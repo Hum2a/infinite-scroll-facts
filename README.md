@@ -1,108 +1,151 @@
-# DoomScroll 📱
+# DoomScroll
 
-![DoomScroll Banner](/public/logo.png)
+An endless, cyberpunk-styled stream of random facts. Scroll and the next fact loads itself.
 
-[![React](https://img.shields.io/badge/React-19.0.0-61DAFB?logo=react)](https://reactjs.org/)
-[![Infinite Scroll](https://img.shields.io/badge/Infinite%20Scroll-6.1.0-blueviolet)](https://www.npmjs.com/package/react-infinite-scroll-component)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=111)](https://react.dev/)
+[![Create React App](https://img.shields.io/badge/Create%20React%20App-5-09d3ac?logo=createreactapp&logoColor=111)](https://create-react-app.dev/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-DoomScroll is an addictive endless scrolling experience that serves random fun facts with a futuristic cyberpunk UI. Built with React and modern web technologies, it demonstrates infinite scrolling implementation with clean code architecture.
+DoomScroll is a single-page React app. It pulls English facts from the [Useless Facts API](https://uselessfacts.jsph.pl/) and renders them as neon cards on a dark background. Infinite scroll fetches one more fact as you reach the bottom; a button loads ten at a time.
 
-[Live Demo](https://yourusername.github.io/doomscroll) | [Report Bug](https://github.com/yourusername/doomscroll/issues) | [Request Feature](https://github.com/yourusername/doomscroll/issues)
+[Report a bug](https://github.com/Hum2a/infinite-scroll-facts/issues/new?template=bug_report.yml) · [Request a feature](https://github.com/Hum2a/infinite-scroll-facts/issues/new?template=feature_request.yml)
 
-## ✨ Features
+![DoomScroll logo](public/logo.png)
 
-- **Infinite Scrolling** - Seamless content loading as you scroll
-- **Random Facts API** - Integration with external data source
-- **Responsive Design** - Works on all devices
-- **Cyberpunk UI** - Futuristic design with animations
-- **Performance Optimized** - Fast loading and rendering
+There is no hosted demo. Run the app locally with the steps below.
 
-## 🚀 Tech Stack
+## Contents
 
-- React 19
-- CSS3 with custom animations
-- React Infinite Scroll Component
-- REST API integration
-- Web Vitals performance monitoring
+- [Features](#features)
+- [Tech stack](#tech-stack)
+- [Getting started](#getting-started)
+- [Scripts](#scripts)
+- [Project structure](#project-structure)
+- [How it works](#how-it-works)
+- [Deployment](#deployment)
+- [Contributing](#contributing)
+- [Licence](#licence)
+- [Contact](#contact)
+- [Acknowledgements](#acknowledgements)
 
-## 📋 Prerequisites
+## Features
 
-- Node.js (v18+)
-- npm or yarn
+- Infinite scroll via `react-infinite-scroll-component` (one fact per scroll trigger)
+- **Load More Funky Facts** loads ten facts in sequence
+- Facts from `https://uselessfacts.jsph.pl/random.json?language=en`
+- Cyberpunk layout: Orbitron and Rajdhani, neon borders, glitch subtitle, spinning logo
+- Web app manifests and icons under `public/` (no service worker, so the app is not offline-capable)
+- Open Graph, Twitter, and schema.org tags in `public/index.html`
 
-## 🔧 Installation
+## Tech stack
 
-1. Clone the repository
-   ```bash
-   git clone https://github.com/yourusername/doomscroll.git
-   ```
+| Piece | Role |
+| --- | --- |
+| React 19 | UI |
+| Create React App (`react-scripts` 5) | Dev server, production build, tests |
+| `react-infinite-scroll-component` 6 | Scroll-triggered loading |
+| CSS | Layout and animation (no CSS framework) |
+| `web-vitals` | Optional performance reporting hook |
+| Useless Facts API | Fact text (`id`, `text`) |
 
-2. Install dependencies
-   ```bash
-   cd doomscroll
-   npm install
-   ```
+## Getting started
 
-3. Start the development server
-   ```bash
-   npm start
-   ```
+### Prerequisites
 
-4. Open [http://localhost:3000](http://localhost:3000) in your browser
+- Node.js 18 or newer
+- npm (the lockfile is npm)
 
-## 📝 Usage
+### Install
 
-DoomScroll provides an intuitive user experience:
-
-- Simply scroll down to automatically load more random facts
-- Click the "Load More Funky Facts" button to fetch multiple facts at once
-- Enjoy the cyberpunk UI animations and design
-
-## 📊 Implementation Highlights
-
-- **Efficient API Integration** - Smart fetching with error handling
-- **Component Architecture** - Clean separation of concerns
-- **CSS Animations** - Smooth, performant transitions
-- **Progressive Web App** - Installable on supported devices
-
-## 📱 Screenshots
-
-![Screenshot 1](/path/to/screenshot1.png)
-![Screenshot 2](/path/to/screenshot2.png)
-
-## 🛠️ Development
-
-Run tests:
 ```bash
-npm test
+git clone https://github.com/Hum2a/infinite-scroll-facts.git
+cd infinite-scroll-facts
+npm install
 ```
 
-Build for production:
+### Environment variables
+
+None. The API URL is hard-coded in `src/App.js`. Do not commit `.env` files if you add configuration later; `.gitignore` already ignores them.
+
+### Run
+
+```bash
+npm start
+```
+
+Create React App serves the app at [http://localhost:3000](http://localhost:3000) and reloads when you edit source files. The first paint requests ten facts, one HTTP call at a time.
+
+## Scripts
+
+| Command | What it does |
+| --- | --- |
+| `npm start` | Development server on port 3000 |
+| `npm test` | Jest in watch mode (`src/App.test.js`) |
+| `npm run build` | Production bundle in `build/` |
+| `npm run eject` | Copies CRA config into the repo. One-way; only if you must own the webpack config |
+
+`src/App.test.js` still looks for the Create React App “learn react” text, which this UI does not render, so the default test fails until it is updated.
+
+`src/index.js` calls `reportWebVitals()` with no callback, so metrics are not logged. Pass `console.log` (or an analytics function) if you want them.
+
+## Project structure
+
+```
+infinite-scroll-facts/
+├── public/                 Static files copied into the build
+│   ├── index.html          Title, SEO, and social meta tags
+│   ├── manifest.json       Named PWA manifest (not linked from index.html)
+│   ├── site.webmanifest    Manifest linked from index.html
+│   ├── logo.png            Header logo
+│   └── .well-known/        security.txt
+├── src/
+│   ├── App.js              Fetching, scroll, and the load-more button
+│   ├── App.css             Cyberpunk styles and animations
+│   ├── index.js            React root
+│   ├── index.css           Base body styles
+│   └── reportWebVitals.js  web-vitals loader
+├── package.json
+└── LICENSE
+```
+
+The app has one screen and no router.
+
+## How it works
+
+`fetchFacts` requests one random fact and appends `{ id, text }` to state. A failed request logs the error and sets `hasMore` to false, which shows the end message. The scroll component’s `next` handler calls `fetchFacts` once. The button and the initial effect call it ten times in a row (`FACTS`).
+
+The API can return the same `id` twice. React then warns about duplicate keys. There is no deduplication, paging cursor, or local cache.
+
+Planned ideas that are **not** implemented: accounts, a theme toggle, sharing, offline cache, categories, and search.
+
+## Deployment
+
+This repository has no GitHub Actions workflow and no live GitHub Pages site. A static host can serve the CRA build:
+
 ```bash
 npm run build
 ```
 
-## 📈 Future Enhancements
+Upload the contents of `build/`. For a project site on GitHub Pages, set `"homepage"` in `package.json` to the Pages URL before building so asset paths resolve. That setting is not in the repo today. The canonical and Open Graph URLs in `public/index.html` point at `https://Hum2a.github.io/doomscroll`, which is not published.
 
-- User account system for saved facts
-- Dark/light theme toggle
-- Share facts on social media
-- Offline support with cached facts
-- Categories and search functionality
+The browser calls `uselessfacts.jsph.pl` directly, so the host does not need an API key or a backend.
 
-## 📄 License
+## Contributing
 
-Distributed under the MIT License. See `LICENSE` for more information.
+See [CONTRIBUTING.md](CONTRIBUTING.md). By participating you agree to the [Code of Conduct](CODE_OF_CONDUCT.md).
 
-## 👨‍💻 Author
+## Licence
 
-Your Name - [@yourtwitter](https://twitter.com/yourtwitter) - your.email@example.com
+[MIT](LICENSE) © 2026 Humza Butt.
 
-Project Link: [https://github.com/yourusername/doomscroll](https://github.com/yourusername/doomscroll)
+## Contact
 
-## 🙏 Acknowledgments
+Humza Butt — [GitHub @Hum2a](https://github.com/Hum2a)
+
+Security reports: [SECURITY.md](SECURITY.md). Other questions: [SUPPORT.md](SUPPORT.md).
+
+## Acknowledgements
 
 - [Useless Facts API](https://uselessfacts.jsph.pl/)
-- [React Infinite Scroll Component](https://www.npmjs.com/package/react-infinite-scroll-component)
+- [react-infinite-scroll-component](https://www.npmjs.com/package/react-infinite-scroll-component)
 - [Create React App](https://create-react-app.dev/)

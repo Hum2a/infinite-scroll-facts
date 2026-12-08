@@ -1,0 +1,39 @@
+name: Bug report
+description: Something in DoomScroll does not behave as the README describes.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting this. The app has no login and no environment variables. Facts come from https://uselessfacts.jsph.pl/.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what you saw.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. npm start
+        2. Scroll to the bottom
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Browser, OS, and Node.js version.
+      placeholder: Chrome 131 on macOS, Node 20
+    validations:
+      required: true
+  - type: textarea
+    id: console
+    attributes:
+      label: Console or network notes
+      description: Redact anything that is not already public. The app should not ask for secrets.
