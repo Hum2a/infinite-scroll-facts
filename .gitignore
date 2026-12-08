@@ -2,9 +2,12 @@
 
 # Dependencies
 /node_modules
+node_modules/
+packages/**/dist/
 /.pnp
 .pnp.js
 package-lock.json
+!packages/doomscroll-facts/package-lock.json
 yarn.lock
 
 # Testing

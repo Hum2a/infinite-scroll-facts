@@ -1,0 +1,76 @@
+{
+  "name": "doomscroll-facts",
+  "version": "0.1.0",
+  "description": "Random facts from the Useless Facts API, with an offline fallback, a React infinite-scroll hook, and a CLI.",
+  "license": "MIT",
+  "author": "Humza Butt (https://github.com/Hum2a)",
+  "type": "module",
+  "keywords": [
+    "facts",
+    "useless-facts",
+    "doomscroll",
+    "cli",
+    "react",
+    "infinite-scroll"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Hum2a/infinite-scroll-facts.git",
+    "directory": "packages/doomscroll-facts"
+  },
+  "homepage": "https://github.com/Hum2a/infinite-scroll-facts/tree/master/packages/doomscroll-facts",
+  "bugs": {
+    "url": "https://github.com/Hum2a/infinite-scroll-facts/issues"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "doomscroll-facts": "./dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./react": {
+      "types": "./dist/react.d.ts",
+      "import": "./dist/react.js",
+      "require": "./dist/react.cjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run",
+    "prepublishOnly": "npm run build"
+  },
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@testing-library/react": "^16.1.0",
+    "@types/react": "^19.0.0",
+    "jsdom": "^25.0.1",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "tsup": "^8.3.5",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}
