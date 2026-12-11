@@ -1,12 +1,30 @@
 name: Release
 
 on:
-  release:
-    types: [published]
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: Which part of the version to bump
+        required: true
+        type: choice
+        options:
+          - patch
+          - minor
+          - major
+        default: patch
+      dry_run:
+        description: Run checks and the version bump locally, but do not publish or push
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   id-token: write
-  contents: read
+  contents: write
+
+concurrency:
+  group: release-${{ github.repository }}
+  cancel-in-progress: false
 
 jobs:
   publish:
@@ -16,11 +34,112 @@ jobs:
       run:
         working-directory: packages/doomscroll-facts
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
         with:
           node-version: 22
           registry-url: https://registry.npmjs.org
-      - run: npm ci
-      - run: npm test
-      - run: npm publish --provenance --access public
+
+      - name: Install a recent npm
+        run: npm install -g npm@latest
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Test
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+      - name: Require a clean working tree
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            echo "::error::Working tree is dirty after install, test, and build. Refusing to bump or publish."
+            git status --porcelain
+            exit 1
+          fi
+
+      - name: Refuse if the next version is already on npm
+        env:
+          BUMP: ${{ inputs.bump }}
+        run: |
+          node <<'EOF'
+          const { execSync } = require('node:child_process');
+          const pkg = require('./package.json');
+          const bump = process.env.BUMP;
+          const parts = pkg.version.split('.').map((part) => Number(part));
+          if (parts.length !== 3 || parts.some((part) => !Number.isInteger(part))) {
+            console.error(`::error::Cannot bump unexpected version "${pkg.version}".`);
+            process.exit(1);
+          }
+          const index = { major: 0, minor: 1, patch: 2 }[bump];
+          if (index === undefined) {
+            console.error(`::error::Unknown bump "${bump}". Expected patch, minor, or major.`);
+            process.exit(1);
+          }
+          parts[index] += 1;
+          for (let i = index + 1; i < parts.length; i += 1) parts[i] = 0;
+          const next = parts.join('.');
+          let published = '';
+          try {
+            published = execSync(`npm view ${pkg.name}@${next} version`, {
+              encoding: 'utf8',
+              stdio: ['ignore', 'pipe', 'pipe'],
+            }).trim();
+          } catch (error) {
+            const stderr = `${error.stderr || ''}`;
+            if (/E404|404 Not Found|code E404/.test(stderr)) {
+              console.log(`${pkg.name}@${next} is not on npm yet.`);
+              process.exit(0);
+            }
+            console.error(`::error::Could not check npm for ${pkg.name}@${next}.`);
+            console.error(stderr || error.message);
+            process.exit(1);
+          }
+          if (published) {
+            console.error(`::error::${pkg.name}@${next} is already published on npm (${published}).`);
+            process.exit(1);
+          }
+          EOF
+
+      - name: Configure git identity
+        working-directory: ${{ github.workspace }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Bump version
+        run: 'npm version "${{ inputs.bump }}" -m "chore(release): %s"'
+
+      - name: Publish to npm
+        if: ${{ inputs.dry_run != true }}
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish --provenance --access public
+
+      - name: Push version commit and tag
+        if: ${{ inputs.dry_run != true }}
+        working-directory: ${{ github.workspace }}
+        run: |
+          branch="${{ github.event.repository.default_branch }}"
+          git push origin "HEAD:${branch}"
+          git push origin --follow-tags
+
+      - name: Create GitHub Release
+        if: ${{ inputs.dry_run != true }}
+        working-directory: ${{ github.workspace }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="$(git describe --tags --exact-match HEAD)"
+          gh release create "$tag" \
+            --repo "${{ github.repository }}" \
+            --target "${{ github.event.repository.default_branch }}" \
+            --title "$tag" \
+            --generate-notes
