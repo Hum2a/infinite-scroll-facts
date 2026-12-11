@@ -23,6 +23,7 @@ There is no hosted demo. Run the app locally with the steps below.
 - [Project structure](#project-structure)
 - [How it works](#how-it-works)
 - [Deployment](#deployment)
+- [Releasing](#releasing)
 - [Contributing](#contributing)
 - [Licence](#licence)
 - [Contact](#contact)
@@ -129,6 +130,14 @@ npm run build
 Upload the contents of `build/`. For a project site on GitHub Pages, set `"homepage"` in `package.json` to the Pages URL before building so asset paths resolve. That setting is not in the repo today. The canonical and Open Graph URLs in `public/index.html` point at `https://Hum2a.github.io/doomscroll`, which is not published.
 
 The browser calls `uselessfacts.jsph.pl` directly, so the host does not need an API key or a backend.
+
+## Releasing
+
+The npm package is [`doomscroll-facts`](packages/doomscroll-facts). Publish it from the Actions tab: open **Release** (`.github/workflows/release.yml`), choose **Run workflow**, and pick a `patch`, `minor`, or `major` bump. Leave **dry run** off to publish. A dry run installs, tests, builds, and bumps the version on the runner only. It does not publish to npm or push the commit and tag.
+
+The workflow pushes the version commit and `v*` tag to the default branch (`master`) and opens a GitHub Release with generated notes. It uses npm trusted publishing (OIDC, with provenance). Until that is configured, a repository secret named `NPM_TOKEN` is used as `NODE_AUTH_TOKEN` when it exists.
+
+One-time setup on [npmjs.com](https://www.npmjs.com/package/doomscroll-facts): package **Settings → Trusted Publisher → GitHub Actions**. Owner `Hum2a`, repository `infinite-scroll-facts`, workflow filename `release.yml`. Leave the environment empty unless you add one to the workflow.
 
 ## Contributing
 
