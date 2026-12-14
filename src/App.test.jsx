@@ -15,7 +15,7 @@ function factResponse(id, text = `Fact ${id}`) {
 // entry repeats.
 function mockFetchSequence(sequence) {
   let call = 0;
-  global.fetch = jest.fn(() => {
+  global.fetch = vi.fn(() => {
     const entry = sequence[Math.min(call, sequence.length - 1)];
     call += 1;
     if (entry instanceof Error) {
@@ -32,7 +32,7 @@ function mockFetchSequence(sequence) {
 const ids = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
 
 afterEach(() => {
-  jest.restoreAllMocks();
+  vi.restoreAllMocks();
   delete global.fetch;
 });
 
@@ -95,7 +95,7 @@ describe('App feed', () => {
     // Initial batch repeats id 1 three times; the load-more batch repeats
     // ids already on screen (2 and 3) alongside new ones.
     mockFetchSequence([1, 2, 1, 3, 4, 5, 6, 7, 1, 8, 2, 3, 9, 10, 11, 12, 13, 14, 15, 16]);
-    const consoleError = jest.spyOn(console, 'error').mockImplementation(() => {});
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
     render(<App />);
 
     expect(await screen.findByText('Fact 8')).toBeInTheDocument();
@@ -176,7 +176,7 @@ describe('App feed', () => {
 
   test('does not log fetched facts to the console', async () => {
     mockFetchSequence(ids(1, 10));
-    const consoleLog = jest.spyOn(console, 'log').mockImplementation(() => {});
+    const consoleLog = vi.spyOn(console, 'log').mockImplementation(() => {});
     render(<App />);
     expect(await screen.findByText('Fact 10')).toBeInTheDocument();
     expect(consoleLog).not.toHaveBeenCalled();
