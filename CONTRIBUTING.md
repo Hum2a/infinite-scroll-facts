@@ -26,7 +26,7 @@ The dev server runs at http://localhost:3000. You need Node.js 18+ and npm.
 4. Describe what changed and how you checked it (manual scroll, `npm test`, or `npm run build`).
 5. `npm run eject` is irreversible. Do not eject in a pull request.
 
-`src/App.test.js` still expects the Create React App starter text, so `npm test` fails on `master`. A pull request that updates that test to match the current UI is welcome.
+`src/App.test.js` covers the feed with a mocked `fetch` (first load, load more, duplicate ids, failure/Retry); `CI=true npm test` runs it once instead of in watch mode.
 
 ## Reporting issues
 
