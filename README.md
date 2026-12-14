@@ -3,7 +3,7 @@
 An endless, cyberpunk-styled stream of random facts. Scroll and the next fact loads itself.
 
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=111)](https://react.dev/)
-[![Create React App](https://img.shields.io/badge/Create%20React%20App-5-09d3ac?logo=createreactapp&logoColor=111)](https://create-react-app.dev/)
+[![Vite](https://img.shields.io/badge/Vite-8-646cff?logo=vite&logoColor=white)](https://vite.dev/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 DoomScroll is a single-page React app. It pulls English facts from the [Useless Facts API](https://uselessfacts.jsph.pl/) and renders them as neon cards on a dark background. Infinite scroll fetches one more fact as you reach the bottom; a button loads ten at a time.
@@ -43,7 +43,7 @@ There is no hosted demo. Run the app locally with the steps below.
 | Piece | Role |
 | --- | --- |
 | React 19 | UI |
-| Create React App (`react-scripts` 5) | Dev server, production build, tests |
+| Vite 8 + Vitest | Dev server, production build, tests |
 | `react-infinite-scroll-component` 6 | Scroll-triggered loading |
 | CSS | Layout and animation (no CSS framework) |
 | `web-vitals` | Optional performance reporting hook |
@@ -66,7 +66,7 @@ npm install
 
 ### Environment variables
 
-None. The API URL is hard-coded in `src/App.js`. Do not commit `.env` files if you add configuration later; `.gitignore` already ignores them.
+None. The API URL is hard-coded in `src/App.jsx`. Do not commit `.env` files if you add configuration later; `.gitignore` already ignores them.
 
 ### Run
 
@@ -74,20 +74,20 @@ None. The API URL is hard-coded in `src/App.js`. Do not commit `.env` files if y
 npm start
 ```
 
-Create React App serves the app at [http://localhost:3000](http://localhost:3000) and reloads when you edit source files. The first paint requests ten facts in parallel.
+Vite serves the app at [http://localhost:5173](http://localhost:5173) and reloads when you edit source files. The first paint requests ten facts in parallel.
 
 ## Scripts
 
 | Command | What it does |
 | --- | --- |
-| `npm start` | Development server on port 3000 |
-| `npm test` | Jest in watch mode (`src/App.test.js`) |
+| `npm start` / `npm run dev` | Development server on port 5173 |
+| `npm test` | Vitest (`src/App.test.jsx`) |
 | `npm run build` | Production bundle in `build/` |
-| `npm run eject` | Copies CRA config into the repo. One-way; only if you must own the webpack config |
+| `npm run preview` | Preview the production build |
 
-`src/App.test.js` covers the first load, load-more, duplicate-id handling and the failure/Retry path with a mocked `fetch`.
+`src/App.test.jsx` covers the first load, load-more, duplicate-id handling and the failure/Retry path with a mocked `fetch`.
 
-`src/index.js` calls `reportWebVitals()` with no callback, so metrics are not logged. Pass `console.log` (or an analytics function) if you want them.
+`src/index.jsx` calls `reportWebVitals()` with no callback, so metrics are not logged. Pass `console.log` (or an analytics function) if you want them.
 
 ## Project structure
 
@@ -157,4 +157,4 @@ Security reports: [SECURITY.md](SECURITY.md). Other questions: [SUPPORT.md](SUPP
 
 - [Useless Facts API](https://uselessfacts.jsph.pl/)
 - [react-infinite-scroll-component](https://www.npmjs.com/package/react-infinite-scroll-component)
-- [Create React App](https://create-react-app.dev/)
+- [Vite](https://vite.dev/)
