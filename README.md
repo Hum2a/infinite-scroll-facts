@@ -32,7 +32,7 @@ There is no hosted demo. Run the app locally with the steps below.
 ## Features
 
 - Infinite scroll via `react-infinite-scroll-component` (one fact per scroll trigger)
-- **Load More Funky Facts** loads ten facts in sequence
+- **Load More Funky Facts** loads ten facts in parallel; duplicate ids from the API are skipped, and a failed request shows an error with **Retry** instead of ending the feed
 - Facts from `https://uselessfacts.jsph.pl/random.json?language=en`
 - Cyberpunk layout: Orbitron and Rajdhani, neon borders, glitch subtitle, spinning logo
 - Web app manifests and icons under `public/` (no service worker, so the app is not offline-capable)
@@ -74,7 +74,7 @@ None. The API URL is hard-coded in `src/App.js`. Do not commit `.env` files if y
 npm start
 ```
 
-Create React App serves the app at [http://localhost:3000](http://localhost:3000) and reloads when you edit source files. The first paint requests ten facts, one HTTP call at a time.
+Create React App serves the app at [http://localhost:3000](http://localhost:3000) and reloads when you edit source files. The first paint requests ten facts in parallel.
 
 ## Scripts
 
@@ -85,7 +85,7 @@ Create React App serves the app at [http://localhost:3000](http://localhost:3000
 | `npm run build` | Production bundle in `build/` |
 | `npm run eject` | Copies CRA config into the repo. One-way; only if you must own the webpack config |
 
-`src/App.test.js` still looks for the Create React App “learn react” text, which this UI does not render, so the default test fails until it is updated.
+`src/App.test.js` covers the first load, load-more, duplicate-id handling and the failure/Retry path with a mocked `fetch`.
 
 `src/index.js` calls `reportWebVitals()` with no callback, so metrics are not logged. Pass `console.log` (or an analytics function) if you want them.
 
@@ -113,9 +113,9 @@ The app has one screen and no router.
 
 ## How it works
 
-`fetchFacts` requests one random fact and appends `{ id, text }` to state. A failed request logs the error and sets `hasMore` to false, which shows the end message. The scroll component’s `next` handler calls `fetchFacts` once. The button and the initial effect call it ten times in a row (`FACTS`).
+`fetchFacts(count)` requests `count` random facts in parallel (`Promise.allSettled`) and appends the new `{ id, text }` pairs to state. The scroll component’s `next` handler fetches one fact; the button and the initial effect fetch a batch of ten (`FACTS_PER_BATCH`).
 
-The API can return the same `id` twice. React then warns about duplicate keys. There is no deduplication, paging cursor, or local cache.
+The API can return the same `id` twice, so facts are deduplicated by `id` against everything already shown before rendering — no duplicate React keys. A failed or rate-limited request is treated as transient: facts that did arrive still show, an error with a **Retry** button appears (retrying only the failed count, with a small exponential backoff), and `hasMore` stays true so one failure never ends the feed. There is still no paging cursor or local cache.
 
 Planned ideas that are **not** implemented: accounts, a theme toggle, sharing, offline cache, categories, and search.
 
