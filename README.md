@@ -117,17 +117,19 @@ The app has one screen and no router.
 
 The API can return the same `id` twice, so facts are deduplicated by `id` against everything already shown before rendering — no duplicate React keys. A failed or rate-limited request is treated as transient: facts that did arrive still show, an error with a **Retry** button appears (retrying only the failed count, with a small exponential backoff), and `hasMore` stays true so one failure never ends the feed. There is still no paging cursor or local cache.
 
-Planned ideas that are **not** implemented: accounts, a theme toggle, sharing, offline cache, categories, and search.
+Implemented in OVERDRIVE: search/filter over loaded facts, per-fact copy/share, facts-absorbed HUD. Planned ideas that are **not** implemented: accounts, a theme toggle, offline cache, and categories.
 
 ## Deployment
 
-This repository has no GitHub Actions workflow and no live GitHub Pages site. A static host can serve the CRA build:
+Live at https://doomscroll.humza.website (Cloudflare Workers static assets, `wrangler.jsonc` serves `./build`). **DOOM SCROLL OVERDRIVE** redesign uses React Bits components (see `src/components/react-bits/NOTICE.md`).
+
+Agents deploy by activating the GitHub Actions workflow — no local wrangler auth needed:
 
 ```bash
-npm run build
+gh workflow run deploy.yml --repo Hum2a/infinite-scroll-facts
 ```
 
-Upload the contents of `build/`. For a project site on GitHub Pages, set `"homepage"` in `package.json` to the Pages URL before building so asset paths resolve. That setting is not in the repo today. The canonical and Open Graph URLs in `public/index.html` point at `https://Hum2a.github.io/doomscroll`, which is not published.
+It also runs on push to `master` (app paths only): install → test → build → wrangler deploy → live smoke check for "DOOM SCROLL OVERDRIVE". Requires repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` (GitHub Settings → Secrets and variables → Actions; never paste values in chat or commits).
 
 The browser calls `uselessfacts.jsph.pl` directly, so the host does not need an API key or a backend.
 
