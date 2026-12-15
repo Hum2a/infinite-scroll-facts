@@ -1,0 +1,88 @@
+name: Deploy
+
+# Deploys doomscroll.humza.website (Cloudflare Workers static assets, see
+# wrangler.jsonc). Agents: activate with `gh workflow run deploy.yml
+# --repo Hum2a/infinite-scroll-facts` or the Actions tab — no local wrangler
+# auth needed. Requires repository secrets CLOUDFLARE_API_TOKEN and
+# CLOUDFLARE_ACCOUNT_ID (GitHub Settings → Secrets and variables → Actions).
+#
+# packages/doomscroll-facts is published separately by release.yml and is not
+# imported by this Vite app, so changes there do not deploy the site.
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - master
+    paths:
+      - "src/**"
+      - "public/**"
+      - "index.html"
+      - "package.json"
+      - "package-lock.json"
+      - "vite.config.js"
+      - "wrangler.jsonc"
+      - ".github/workflows/deploy.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-doomscroll
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy to doomscroll.humza.website
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Test
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+      - name: Check Cloudflare secrets are configured
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          missing=""
+          [ -z "$CLOUDFLARE_API_TOKEN" ] && missing="$missing CLOUDFLARE_API_TOKEN"
+          [ -z "$CLOUDFLARE_ACCOUNT_ID" ] && missing="$missing CLOUDFLARE_ACCOUNT_ID"
+          if [ -n "$missing" ]; then
+            echo "::error::Missing repository secret(s):$missing — add them in GitHub Settings → Secrets and variables → Actions, then re-run this workflow. Build/test above already passed."
+            exit 1
+          fi
+
+      - name: Deploy with Wrangler
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx wrangler deploy
+
+      - name: Smoke check live site
+        run: |
+          for i in 1 2 3 4 5 6; do
+            if curl -fsS https://doomscroll.humza.website/ | grep -q "DoomScroll | Endless Stream of Random Facts"; then
+              echo "Live site serves DoomScroll | Endless Stream of Random Facts."
+              exit 0
+            fi
+            echo "Attempt $i: new build not visible yet, waiting…"
+            sleep 10
+          done
+          echo "::error::Deploy finished but https://doomscroll.humza.website did not serve the DoomScroll title within ~1 minute."
+          exit 1
