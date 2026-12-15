@@ -5,6 +5,9 @@ name: Deploy
 # --repo Hum2a/infinite-scroll-facts` or the Actions tab — no local wrangler
 # auth needed. Requires repository secrets CLOUDFLARE_API_TOKEN and
 # CLOUDFLARE_ACCOUNT_ID (GitHub Settings → Secrets and variables → Actions).
+#
+# packages/doomscroll-facts is published separately by release.yml and is not
+# imported by this Vite app, so changes there do not deploy the site.
 
 on:
   workflow_dispatch:
@@ -81,4 +84,5 @@ jobs:
             echo "Attempt $i: new build not visible yet, waiting…"
             sleep 10
           done
-          echo "::warning::Deploy finished but live title check did not confirm DOOM SCROLL OVERDRIVE within ~1 minute; check https://doomscroll.humza.website manually."
+          echo "::error::Deploy finished but https://doomscroll.humza.website did not serve DOOM SCROLL OVERDRIVE within ~1 minute."
+          exit 1
