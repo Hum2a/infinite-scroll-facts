@@ -136,10 +136,10 @@ const App = () => {
       <header className="app-header">
         <p className="eyebrow"><ShinyText text="NEURAL INTERFACE // RANDOM DATA FRAGMENTS" speed={3} /></p>
         {reducedMotion ? <h1 className="mega-title">DOOM SCROLL OVERDRIVE</h1> : (
-          <SplitText text="DOOM SCROLL OVERDRIVE" tag="h1" className="mega-title" delay={35} duration={0.9} splitType="chars" textAlign="center" />
+          <SplitText text="DOOM SCROLL OVERDRIVE" tag="h1" className="mega-title" delay={35} duration={0.9} splitType="chars" textAlign="center" trigger="load" />
         )}
         <p className="animated-subtitle">
-          <DecryptedText text="Endless useless facts. Zero escape. Scroll forever." animateOn="view" sequential speed={28} />
+          <DecryptedText text="Endless useless facts. Zero escape. Scroll forever." animateOn="view" speed={18} maxIterations={6} />
         </p>
         <div className="hud" role="status" aria-label="Facts loaded">
           <span className="hud-item"><CountUp to={facts.length} duration={0.8} className="hud-num" /> facts absorbed</span>
